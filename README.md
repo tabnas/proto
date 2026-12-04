@@ -4,6 +4,7 @@
 [![npm](https://tabnas.github.io/status/badges/proto-npm.svg)](https://www.npmjs.com/package/@tabnas/proto)
 [![CI](https://github.com/tabnas/proto/actions/workflows/ci.yml/badge.svg)](https://github.com/tabnas/proto/actions/workflows/ci.yml)
 [![go](https://tabnas.github.io/status/badges/proto-go.svg)](https://pkg.go.dev/github.com/tabnas/proto/go)
+[![crates.io](https://tabnas.github.io/status/badges/proto-crate.svg)](https://crates.io/crates/tabnas-proto)
 [![tabnas standard](https://tabnas.github.io/status/badges/proto-standard.svg)](https://tabnas.github.io/status/)
 <!-- /tabnas-badges -->
 
