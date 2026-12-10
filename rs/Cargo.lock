@@ -151,7 +151,9 @@ dependencies = [
 
 [[package]]
 name = "tabnas-abnf"
-version = "0.4.24"
+version = "0.5.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2b83e8443ad234fb1fce77529c6a5dd1178d7bbd02e1fb5764dbce1a825911b8"
 dependencies = [
  "indexmap",
  "regex",
@@ -163,7 +165,9 @@ dependencies = [
 
 [[package]]
 name = "tabnas-bnf"
-version = "0.1.30"
+version = "0.1.33"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b5f7e389fb289899a5fae18d3cf207475599e09af9b1bf847e35d438566d3937"
 dependencies = [
  "indexmap",
  "regex",
@@ -174,7 +178,9 @@ dependencies = [
 
 [[package]]
 name = "tabnas-parser"
-version = "0.12.11"
+version = "0.12.22"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e747c5630cb841b6d6d1a683c0c020c4c7892fe6eed976c6448491d9a73de3b9"
 dependencies = [
  "indexmap",
  "regex",
@@ -197,6 +203,8 @@ dependencies = [
 [[package]]
 name = "tabnas-support"
 version = "0.3.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "56f9a981af7c17074070cf8bc31645d08a53da4dbbbf056f13ceeadaaf725ec4"
 dependencies = [
  "serde_json",
 ]

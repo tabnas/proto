@@ -53,16 +53,14 @@ comment. A change to one belongs beside a change to the other.
 
 ## Build and test
 
-Nothing is fetched: the engine, the ABNF compiler and the shared fixture
-runner are PATH dependencies on sibling checkouts. Clone
-`https://github.com/tabnas/parser`, `https://github.com/tabnas/abnf`,
-`https://github.com/tabnas/bnf` and `https://github.com/tabnas/support`
-beside this repository. Only the engine is a `[dependencies]` entry: the
-library installs the grammar already compiled (`proto-grammar.json`), so
-`tabnas-abnf` is a dev-dependency, for the test that regenerates and
-checks that file. `tabnas-bnf` has no entry in `Cargo.toml` —
-`tabnas-abnf` is what depends on it — but cargo reads the whole manifest
-graph before it compiles anything, so the checkout has to be on disk.
+The engine, the ABNF compiler and the shared fixture runner come from
+**crates.io**, at the versions `Cargo.toml` names and `Cargo.lock`
+records, so no checkout beside this repository is read. Only the engine
+is a `[dependencies]` entry: the library installs the grammar already
+compiled (`proto-grammar.json`), so `tabnas-abnf` is a dev-dependency,
+for the test that regenerates and checks that file. `tabnas-bnf` has no
+entry in `Cargo.toml`: `tabnas-abnf` is what depends on it, and cargo
+resolves it through that crate.
 
 ```bash
 cargo test --all-targets && cargo test --doc
@@ -72,8 +70,8 @@ cargo test --all-targets && cargo test --doc
 through `#[cfg(doctest)] #[doc = include_str!("../README.md")]`, so both
 selections matter. `make test-rs` from the repository root runs both plus
 clippy; `ci/rust/run.sh` is the full gate, including `cargo fmt --check`
-and the lockfile comparison, and it restores `Cargo.lock` on the way out
-whether it passed or failed.
+and `--locked` on every cargo command, so a `Cargo.lock` that does not
+match `Cargo.toml` fails rather than being rewritten.
 
 ## What "correct" means here
 
@@ -111,8 +109,8 @@ Same order of authority as the repository guide, with one addition.
    `tests/version_test.rs` fails the build on drift, and the release
    procedure in `../AGENTS.md` names the same five with the check that
    catches each. Bumping `Cargo.toml` moves `Cargo.lock`'s entry for
-   this crate too, which `../ci/rust/run.sh` compares before it runs
-   anything.
+   this crate too, which `../ci/rust/run.sh` holds to the manifest by
+   running every cargo command `--locked`.
 5. **Every divergence is recorded AND executed.**
    `../DIVERGENCE.md` carries the prose and the measured tables;
    `../test/divergent.tsv` carries the rows, and

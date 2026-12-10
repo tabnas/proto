@@ -59,30 +59,7 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      # Checked out into a NAMED directory. rs/Cargo.toml takes the
-      # engine as `path = "../../parser/rs"` and the ABNF compiler (a
-      # dev-dependency, for the test that holds rs/proto-grammar.json to
-      # it) as `path = "../../abnf/rs"`, which resolve relative to rs/, so
-      # both have to sit beside this checkout rather than inside it. A bare
-      # `actions/checkout` into the workspace root leaves nowhere for a
-      # sibling to go.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          path: proto
-
-      # Sibling main branches, not releases: rs/Cargo.toml names these
-      # crates by path (they are on crates.io, but the committed manifest
-      # stays path-only), so this is the only resolution there is. `bnf`
-      # gets no entry in rs/Cargo.toml, because it is `abnf` that depends
-      # on it, but cargo reads the whole manifest graph before it compiles
-      # anything, so the checkout has to be here. `support` carries the
-      # shared fixture runner and is a dev-dependency.
-      - name: Clone the sibling crates
-        run: |
-          git clone --depth 1 https://github.com/tabnas/parser.git parser
-          git clone --depth 1 https://github.com/tabnas/abnf.git abnf
-          git clone --depth 1 https://github.com/tabnas/bnf.git bnf
-          git clone --depth 1 https://github.com/tabnas/support.git support
 
       # Pinned to the MSRV in rs/Cargo.toml rather than to `stable`, so
       # this fails on a change that needs a newer compiler instead of
@@ -103,6 +80,8 @@ jobs:
           rustup default 1.85
 
       # Everything lives in the script so this file and a contributor's
-      # local run cannot say different things.
+      # local run cannot say different things. Every dependency comes from
+      # crates.io, at the version rs/Cargo.lock records, as a consumer of
+      # the crate gets it: no other repository is cloned.
       - name: Rust gate
-        run: proto/ci/rust/run.sh
+        run: ci/rust/run.sh
