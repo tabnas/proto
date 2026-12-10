@@ -6,8 +6,9 @@ on:
     branches: [ main ]
   pull_request:
 
+# No `deps`: the shared workflow clones and links no other repository, so
+# every dependency comes from npm and the Go module proxy, at the version
+# this repository's manifests name, as a consumer gets it (admin ADR-34).
 jobs:
   ci:
     uses: tabnas/.github/.github/workflows/polyglot-ci.yml@main
-    with:
-      deps: "parser support bnf abnf"

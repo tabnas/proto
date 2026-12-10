@@ -25,21 +25,15 @@ cd go && go build ./... && go test ./...
 cd rs && cargo test --all-targets && cargo test --doc
 ```
 
-The TypeScript and Go sides install published packages, `@tabnas/*` from
-the npm registry and `github.com/tabnas/*/go` from the module proxy, so they
-need no other checkout. Sibling checkouts are optional there: to work
-against unreleased siblings, clone them into the same parent directory and
-run admin's `scripts/link.sh`, which links them over
-`ts/node_modules/@tabnas/*` and writes a `go.work` one level up. Never commit
-that wiring. CI builds the siblings named in `.github/workflows/ci.yml`'s
-`deps` from source. `rs/` is the exception: `rs/Cargo.toml` takes the engine
-as a path dependency, and the ABNF compiler and the shared fixture runner as
-path dev-dependencies, so it needs `parser`, `abnf`, `bnf` (which `abnf`
-takes by path) and `support` checked out beside this repository even for a
-plain build. The crates are on crates.io, but the committed manifest stays
-path-only: only when it publishes `tabnas-proto` does the release workflow
-swap the engine's path for a crates.io version and drop the two test-only
-ones.
+Every side installs published releases: `@tabnas/*` from the npm
+registry, `github.com/tabnas/*/go` from the module proxy and `tabnas-*`
+from crates.io, at the versions the manifests and lockfiles name, so none
+needs another checkout. CI does the same and builds no other repository.
+To work against unreleased siblings locally, clone them into the same
+parent directory and run admin's `scripts/link.sh`, which links them over
+`ts/node_modules/@tabnas/*` and writes a `go.work` one level up. Never
+commit that wiring: a change in another repository arrives here by its
+release.
 
 ## Commit messages
 

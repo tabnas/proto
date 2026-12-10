@@ -1,10 +1,12 @@
 # Build, test and publish the TypeScript (ts/), Go (go/) and Rust (rs/)
 # implementations. ts/ is canonical; go/ and rs/ track it.
 #
-# TypeScript and Go build against the published @tabnas siblings (npm, the
-# Go proxy); admin/scripts/link.sh can point them at local checkouts instead
-# (node_modules symlinks + a go.work one level up). The Rust crate resolves
-# them as path dependencies on sibling checkouts; see rs/AGENTS.md.
+# Every runtime builds against published releases: the @tabnas packages
+# from npm, the Go modules from the module proxy and the tabnas crates from
+# crates.io, at the versions the manifests and lockfiles name.
+# admin/scripts/link.sh can point TypeScript and Go at local checkouts for
+# local work (node_modules symlinks + a go.work one level up), and that
+# wiring is never committed.
 
 .PHONY: all build test clean build-ts build-go build-rs test-ts test-go test-rs \
         clean-ts clean-go clean-rs publish-ts publish-go tags-go reset embed generate \
@@ -84,9 +86,9 @@ tags-go:
 
 # --- Rust (crate in rs/) ---
 #
-# Nothing to fetch: the engine, the ABNF compiler and the shared fixture
-# runner are path dependencies on sibling checkouts (parser, support, and
-# abnf and bnf for the dev-only compiler that regenerates
+# The engine, the ABNF compiler and the shared fixture runner come from
+# crates.io, at the versions rs/Cargo.lock records (the compiler, with the
+# bnf crate it depends on, is dev-only and regenerates
 # rs/proto-grammar.json). `ci/rust/run.sh` is the full gate; these are
 # the inner loop.
 build-rs:

@@ -26,6 +26,13 @@ maintainer to push that tag.
 The prose gate and the Rust port gate were staged here, were promoted on
 2026-09-22, and run from `.github/workflows/`: `docs.yml` runs Vale and
 the recorded-count check, and `rust.yml` runs [`rust/run.sh`](rust/run.sh)
-(formatting, build, tests, doctests, Clippy with `-D warnings`, and a
-lockfile check), the same script a local run uses. Each workflow's own
-comments say why it is shaped as it is.
+(formatting, build, tests, doctests and Clippy with `-D warnings`, each
+cargo command `--locked`), the same script a local run uses. Each
+workflow's own comments say why it is shaped as it is.
+
+Neither `ci.yml` nor `rust.yml` clones another repository: every
+dependency comes from npm, the Go module proxy and crates.io, at the
+versions the manifests and lockfiles name. Until 10 December 2026
+`rust.yml` cloned `tabnas/parser`, `tabnas/abnf`, `tabnas/bnf` and
+`tabnas/support` beside the checkout, for a manifest that took them by
+path, and `ci.yml` cloned the siblings its `deps` named.

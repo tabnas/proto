@@ -55,6 +55,30 @@ script or loop you write, and anything sent to the background.
 
 A quick command that finishes within 30 seconds needs nothing extra.
 
+## Core principle: every port depends on published releases
+
+**Every port depends only on published releases of its dependencies.**
+This is the maintainer's instruction: "for all ports, ts,go,rs, each
+repo MUST use public published versions of deps". It covers TypeScript,
+Go and Rust alike, and every manifest this repository commits:
+
+- **A committed manifest names a published version**: an npm range that
+  the npm registry resolves, a Go module version on the module proxy, a
+  crates.io version. Never a `file:`, `link:` or `portal:` specifier or
+  a bare path, a `replace` that leaves this repository, a committed
+  `go.work`, or a Cargo `path` that leaves this repository. A path inside
+  this repository, to a harness or a benchmark of its own, names no
+  other repository and stays.
+- **CI resolves what a consumer resolves.** Every workflow builds and
+  tests this repository against the registries, at the versions its
+  manifests and lockfiles name. None clones, links or builds another
+  repository in place of a dependency.
+- **A change in another repository arrives by its release.** It is
+  published there first, and this repository's manifest then moves to
+  that release, its latest, as the first core principle has it. A
+  sibling checkout linked for local work is never committed, and a test
+  passed against one says nothing of what a consumer installs.
+
 ## What this project is
 
 `@tabnas/proto` parses Protocol Buffers `.proto` IDL — **proto2, proto3,
@@ -410,9 +434,9 @@ Dependencies: `@tabnas/parser` is the one `peerDependency` in
 `"*"` devDependency only, for `gen-grammar.js` and the test that holds
 `src/proto-grammar.json` to it, and `@tabnas/support` is a dev-only `"*"`
 devDependency (the shared fixture loader). None is a `file:` path, so
-`npm i` resolves all three from the registry. The peer range is a floor
-at the version `go/go.mod` requires, today `@tabnas/parser` `>=0.12.20`,
-and it moves with each release, as it does in abnf, ebnf and gbnf. Until
+`npm i` resolves all three from the registry. The peer range is a floor,
+today `@tabnas/parser` `>=0.12.20`, and each release moves it to the
+version `go/go.mod` then requires, as it does in abnf, ebnf and gbnf. Until
 the grammar was compiled at build time `@tabnas/abnf` was a peer too,
 floored the same way; the ranges were a bare `">=0"` through 0.6.1. The
 `TX`/`NR`/`ST`/`VL` token terminals and the `wordKeywords` option proto
@@ -421,7 +445,14 @@ relies on are in the published releases (`wordKeywords` is implemented by
 requires `github.com/tabnas/abnf/go`, for `grammar_gen.go` and
 `grammar_spec_test.go` only; no shipped package imports it. In Rust,
 `tabnas-abnf` is a `[dev-dependencies]` entry, for
-`tests/grammar_spec_test.rs`. Node ≥ 24 in CI (warns but runs on 22).
+`tests/grammar_spec_test.rs`. Every port takes its dependencies as
+published: npm resolves the packages from the registry, `go/go.mod`
+requires released module versions with no `replace`, and `rs/Cargo.toml`
+takes `tabnas` (package `tabnas-parser`), `tabnas-abnf` and
+`tabnas-support` from crates.io, at the versions `rs/Cargo.lock`
+records. Until 10 December 2026 the manifest took the three crates by
+path from sibling checkouts, which the maintainer ruled wrong that day.
+Node ≥ 24 in CI (warns but runs on 22).
 
 ## The compiled grammar
 
@@ -594,8 +625,9 @@ The steps, in order:
    run in `ci.yml` as usual.
 
    Bumping `rs/Cargo.toml` also moves `rs/Cargo.lock`'s entry for this
-   crate, which `ci/rust/run.sh` compares before it runs anything. Run
-   `cargo update --workspace` in `rs/` and commit the lock with the bump.
+   crate, which `ci/rust/run.sh` holds to the manifest by running every
+   cargo command `--locked`. Run `cargo update --workspace` in `rs/` and
+   commit the lock with the bump.
 
    When the release also moves a `require` in `go/go.mod`, move the
    matching `peerDependencies` floor in `ts/package.json` to the same
@@ -780,8 +812,8 @@ re-dispatch.
 ### Never commit the local wiring
 
 Testing against unreleased siblings means symlinked `node_modules`,
-`replace` directives and a workspace. None of it may reach a commit, and
-`git add -A` is how it does:
+`replace` directives, a workspace and a Cargo `path`. None of it may
+reach a commit, and `git add -A` is how it does:
 
 - `go mod edit -replace …=/abs/path` — CI reports it as `replacement
   directory /… does not exist`.

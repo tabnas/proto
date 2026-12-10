@@ -313,14 +313,11 @@ already compiled. The engine entry is there because a crate's dependencies are n
 dependents: `tabnas_proto` alone does not put `tabnas::Tabnas` or
 `tabnas::Value` in scope.
 
-In this repository, `Cargo.toml` does not take the engine from crates.io:
-it names a sibling checkout of `https://github.com/tabnas/parser` by path,
-and the release workflow swaps that path for a crates.io version when it
-publishes this crate. The test suite additionally needs
-`https://github.com/tabnas/support` beside the repository, for the shared
-fixture runner, and `https://github.com/tabnas/abnf` and
-`https://github.com/tabnas/bnf`, for the test that compiles the grammar
-again and holds `proto-grammar.json` to the result.
+In this repository, `Cargo.toml` takes the engine from crates.io in the
+same way, and the test suite takes two more crates from crates.io as
+dev-dependencies: `tabnas-support`, for the shared fixture runner, and
+`tabnas-abnf`, for the test that compiles the grammar again and holds
+`proto-grammar.json` to the result.
 
 ## Differences from the canonical TypeScript
 
@@ -374,15 +371,15 @@ runtimes to the rest.
 ## Build and test
 
 The engine, the fixture runner and the ABNF compiler (a dev-dependency)
-are path dependencies on sibling checkouts, so there is nothing to
-fetch:
+come from crates.io, at the versions `Cargo.lock` records, so the suite
+runs with nothing checked out beside this repository:
 
 ```bash
 cargo test --all-targets && cargo test --doc
 ```
 
 Or, from the repository root, `make test-rs`. For what CI would say,
-including formatting, Clippy and the lockfile check, run
+including formatting, Clippy and `--locked` on every cargo command, run
 `ci/rust/run.sh`. After an edit to the grammar, regenerate the compiled
 grammar with
 `TABNAS_WRITE_GRAMMAR=1 cargo test --test grammar_spec_test`; the
